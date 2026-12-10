@@ -1,0 +1,6 @@
+# Khai báo chủ sở hữu từng mô-đun (thay @username bằng tài khoản GitHub thật của các bạn)
+/app/modules/auth/         @tramhenrry1611-droid
+/app/modules/books/        @username_hoailinh
+/app/modules/circulation/  @username_trinh
+/app/modules/penalties/    @username_ngan
+/app/modules/reports/      @username_gialinh
