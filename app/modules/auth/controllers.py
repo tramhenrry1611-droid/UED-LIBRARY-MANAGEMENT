@@ -13,6 +13,8 @@ from app.modules.auth.models import (
     list_faculties,
     list_readers,
     toggle_card_status,
+    update_reader_profile,
+    update_user_password,
 )
 
 auth_bp = Blueprint("auth", __name__)
@@ -74,6 +76,61 @@ def profile():
     user_id = session["user"]["id"]
     profile_data = get_reader_profile(user_id)
     return render_template("auth/profile.html", profile=profile_data)
+
+
+@auth_bp.route("/profile/update", methods=["POST"])
+@login_required
+def update_profile():
+    """Nhận dữ liệu từ form trang hồ sơ và cập nhật vào MySQL."""
+    user_id = session["user"]["id"]
+    full_name = request.form.get("full_name", "").strip()
+    email = request.form.get("email", "").strip()
+    phone = request.form.get("phone", "").strip()
+
+    if not full_name:
+        flash("Họ và tên không được để trống.", "warning")
+        return redirect(url_for("auth.profile"))
+
+    try:
+        update_reader_profile(user_id, full_name, email, phone)
+        session["user"]["full_name"] = full_name
+        session.modified = True
+        flash("Đã cập nhật hồ sơ thành công!", "success")
+    except pymysql.err.IntegrityError:
+        flash("Email này đã được sử dụng bởi tài khoản khác.", "danger")
+
+    return redirect(url_for("auth.profile"))
+
+
+@auth_bp.route("/profile/password", methods=["POST"])
+@login_required
+def change_password():
+    """Kiểm tra mật khẩu hiện tại và lưu mật khẩu mới vào MySQL."""
+    user_id = session["user"]["id"]
+    current_password = request.form.get("current_password", "")
+    new_password = request.form.get("new_password", "")
+    confirm_password = request.form.get("confirm_password", "")
+
+    if not current_password or not new_password or not confirm_password:
+        flash("Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận.", "warning")
+        return redirect(url_for("auth.profile"))
+
+    if len(new_password) < 6:
+        flash("Mật khẩu mới phải có ít nhất 6 ký tự.", "warning")
+        return redirect(url_for("auth.profile"))
+
+    if new_password != confirm_password:
+        flash("Xác nhận mật khẩu mới không khớp.", "danger")
+        return redirect(url_for("auth.profile"))
+
+    user = get_user_by_username(session["user"]["username"])
+    if not user or not check_password_hash(user["password_hash"], current_password):
+        flash("Mật khẩu hiện tại không đúng.", "danger")
+        return redirect(url_for("auth.profile"))
+
+    update_user_password(user_id, new_password)
+    flash("Đã đổi mật khẩu thành công! Lần đăng nhập sau hãy dùng mật khẩu mới.", "success")
+    return redirect(url_for("auth.profile"))
 
 
 @auth_bp.route("/readers")
