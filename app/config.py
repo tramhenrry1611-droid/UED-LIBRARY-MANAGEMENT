@@ -15,3 +15,5 @@ class Config:
     DB_USER = os.environ.get("DB_USER", "root")
     DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
     DB_NAME = os.environ.get("DB_NAME", "ued_library")
+    DB_SSL = os.environ.get("DB_SSL", "false").lower() in ("1", "true", "yes")
+    DB_SSL_CA = os.environ.get("DB_SSL_CA", "")

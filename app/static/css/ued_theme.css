@@ -1,0 +1,310 @@
+/* Giao diện LREL - Thư viện UED tông Xanh Pastel */
+
+:root {
+    --pastel-top: #cbe6f7;
+    --pastel-hero-1: #dff1fc;
+    --pastel-hero-2: #c4e4f7;
+    --pastel-hero-3: #d2f1eb;
+    --pastel-nav: #6baed6;
+    --pastel-nav-hover: #579cc7;
+    --pastel-accent-cream: #fef3c7;
+    --pastel-accent-mint: #d1fae5;
+    --pastel-bg: #f1f7fb;
+    --pastel-card-head: #79b8de;
+    --pastel-ink: #173a5e;
+    --pastel-muted: #52708f;
+    --pastel-border: #d5e6f2;
+}
+
+body.ued-body {
+    background-color: var(--pastel-bg);
+    color: var(--pastel-ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 1. Thanh tiện ích trên cùng */
+.ued-utility-bar {
+    background-color: var(--pastel-top);
+    border-bottom: 1px solid #b3d8ef;
+    font-size: 0.84rem;
+    color: var(--pastel-ink);
+}
+
+.ued-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.22rem 0.7rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #a8d0ea;
+    color: var(--pastel-ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.ued-role-pill.active,
+.ued-role-pill:hover {
+    background: #ffffff;
+    border-color: #5b9ec9;
+    color: #0f2f4f;
+    font-weight: 600;
+}
+
+/* 2. Hero Header Xanh Pastel có họa tiết chấm nhẹ */
+.ued-hero-header {
+    background-color: var(--pastel-hero-1);
+    background-image:
+        radial-gradient(rgba(74, 139, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(135deg, var(--pastel-hero-1) 0%, var(--pastel-hero-2) 55%, var(--pastel-hero-3) 100%);
+    background-size: 18px 18px, 100% 100%;
+    padding: 1.6rem 0 1.4rem;
+    border-bottom: 1px solid #b9dbf0;
+}
+
+.ued-hero-kicker {
+    color: #2f6d99;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    font-size: 0.84rem;
+}
+
+.ued-hero-title {
+    color: #13385c;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+.ued-hero-sub {
+    color: var(--pastel-muted);
+    font-size: 0.92rem;
+}
+
+.ued-glass-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #9ecae6;
+    color: var(--pastel-ink);
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.ued-glass-btn:hover {
+    background: #ffffff;
+    color: #0f2f4f;
+    transform: translateY(-1px);
+}
+
+/* 3. Thanh điều hướng ngang */
+.ued-nav-strip {
+    background-color: var(--pastel-nav);
+    border-bottom: 2px solid #5999c2;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.ued-nav-scroll {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.ued-nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1.15rem;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    transition: background-color 0.15s ease;
+}
+
+.ued-nav-tab:hover {
+    background-color: var(--pastel-nav-hover);
+    color: #ffffff;
+}
+
+.ued-nav-tab.active {
+    background-color: var(--pastel-accent-cream);
+    color: var(--pastel-ink);
+}
+
+/* 4. Thanh ngày tháng & Thông báo */
+.ued-ticker-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--pastel-border);
+    font-size: 0.86rem;
+}
+
+.ued-notice-tag {
+    background-color: #f87171;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 5px;
+    text-transform: uppercase;
+}
+
+/* 5. Khối Banner Slide & Khung mục */
+.ued-section-box {
+    background: #ffffff;
+    border: 1px solid var(--pastel-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(23, 58, 94, 0.05);
+}
+
+.ued-section-header {
+    background: linear-gradient(90deg, #6daed8 0%, #8ac5e8 100%);
+    color: #ffffff;
+    padding: 0.7rem 1rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border-left: 5px solid #fde68a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ued-carousel-slide {
+    background: linear-gradient(125deg, #67abd6 0%, #86c7e8 55%, #8fd8cb 100%);
+    color: #ffffff;
+    padding: 2rem 1.75rem;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ued-carousel-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0px,
+        rgba(255, 255, 255, 0.08) 44px,
+        transparent 44px,
+        transparent 72px
+    );
+    pointer-events: none;
+}
+
+.ued-pill-gold {
+    display: inline-block;
+    background-color: var(--pastel-accent-cream);
+    color: #7c5808;
+    font-weight: 700;
+    font-size: 0.74rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+}
+
+/* 6. Lưới 13 Khoa ĐHSP */
+.ued-faculty-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0.8rem;
+    background: #f6fbff;
+    border: 1px solid #d7e9f5;
+    border-radius: 8px;
+    color: var(--pastel-ink);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.ued-faculty-tile:hover {
+    background: #e2f2fc;
+    border-color: #7ab8de;
+    color: #0e2e4f;
+}
+
+.ued-count-pill {
+    background: #e1eff8;
+    color: #2c628f;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+}
+
+/* 7. Thẻ Sách 2 cột */
+.ued-book-card {
+    background: #ffffff;
+    border: 1px solid var(--pastel-border);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 10px rgba(23, 58, 94, 0.05);
+}
+
+.ued-book-head {
+    background: linear-gradient(135deg, #69acd6 0%, #86c3e6 100%);
+    color: #ffffff;
+    padding: 0.9rem 1rem;
+}
+
+.ued-book-code {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 5px;
+}
+
+.ued-shelf-tag {
+    background: #eaf4fc;
+    color: #2c628f;
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.ued-btn-pastel {
+    background-color: #5ca2ce;
+    border-color: #5ca2ce;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.ued-btn-pastel:hover {
+    background-color: #498fba;
+    border-color: #498fba;
+    color: #ffffff;
+}
+
+.ued-main-shell {
+    flex: 1;
+}
+
+.ued-footer {
+    background-color: #cbe6f7;
+    border-top: 1px solid #b0d6ee;
+    color: var(--pastel-ink);
+    font-size: 0.85rem;
+    padding: 1rem 0;
+    margin-top: 2.5rem;
+}

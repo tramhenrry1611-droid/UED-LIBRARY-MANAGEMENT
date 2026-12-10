@@ -1,0 +1,33 @@
+{% extends "layouts/base.html" %}
+{% block title %}Hồ sơ &amp; Thẻ Thư viện — UED{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Hồ sơ tài khoản &amp; Thẻ thư viện UED</h2>
+        {% if profile %}
+        <table class="table table-bordered mb-0">
+            <tr><th style="width: 220px;">Họ và tên</th><td>{{ profile.full_name }}</td></tr>
+            <tr><th>Tên đăng nhập</th><td><code>{{ profile.username }}</code> ({{ profile.role }})</td></tr>
+            <tr><th>Email</th><td>{{ profile.email or 'Chưa cập nhật' }}</td></tr>
+            <tr><th>Mã SV / Cán bộ</th><td>{{ profile.reader_code or 'Tài khoản quản trị' }}</td></tr>
+            <tr><th>Khoa / Đơn vị</th><td>{{ profile.faculty_name or '-' }}</td></tr>
+            <tr><th>Lớp</th><td>{{ profile.class_name or '-' }}</td></tr>
+            <tr>
+                <th>Số thẻ thư viện</th>
+                <td>
+                    {% if profile.card_number %}
+                        <strong>{{ profile.card_number }}</strong>
+                        <span class="badge bg-{{ 'success' if profile.card_status == 'active' else 'danger' }} ms-2">
+                            {{ profile.card_status }}
+                        </span>
+                        (Hết hạn: {{ profile.expiry_date.strftime('%d/%m/%Y') }})
+                    {% else %}
+                        Chưa cấp thẻ bạn đọc
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

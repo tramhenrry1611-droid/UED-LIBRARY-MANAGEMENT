@@ -1,0 +1,107 @@
+{% extends "layouts/base.html" %}
+{% block title %}Quản lý Bạn đọc &amp; Thẻ — Thư viện UED{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Quản lý Bạn đọc &amp; Thẻ Thư viện UED</h2>
+    <form class="d-flex gap-2" method="GET" action="{{ url_for('auth.readers') }}">
+        <input type="text" name="q" value="{{ keyword }}" class="form-control form-control-sm" placeholder="Tìm mã SV/CB, họ tên, số thẻ...">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Tìm</button>
+    </form>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Thêm bạn đọc &amp; Cấp thẻ thư viện mới</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('auth.create_reader') }}" class="row g-2">
+            <div class="col-md-3">
+                <input type="text" name="reader_code" class="form-control form-control-sm" placeholder="Mã SV / Mã CB *" required>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="full_name" class="form-control form-control-sm" placeholder="Họ và tên *" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="username" class="form-control form-control-sm" placeholder="Username *" required>
+            </div>
+            <div class="col-md-2">
+                <input type="password" name="password" class="form-control form-control-sm" placeholder="Mật khẩu (mặc định 123456)">
+            </div>
+            <div class="col-md-2">
+                <select name="reader_type" class="form-select form-select-sm">
+                    <option value="student">Sinh viên</option>
+                    <option value="lecturer">Giảng viên</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="faculty_id" class="form-select form-select-sm">
+                    <option value="">-- Chọn Khoa UED --</option>
+                    {% for f in faculties %}
+                        <option value="{{ f.id }}">{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="class_name" class="form-control form-control-sm" placeholder="Lớp (vd: 21CNTT1)">
+            </div>
+            <div class="col-md-3">
+                <input type="email" name="email" class="form-control form-control-sm" placeholder="Email UED">
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="phone" class="form-control form-control-sm" placeholder="Số điện thoại">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Thêm &amp; Cấp thẻ</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã SV/CB</th>
+                    <th>Họ tên</th>
+                    <th>Đối tượng</th>
+                    <th>Khoa / Lớp</th>
+                    <th>Số thẻ</th>
+                    <th>Hết hạn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in readers %}
+                <tr>
+                    <td><code>{{ r.reader_code }}</code></td>
+                    <td>{{ r.full_name }}</td>
+                    <td>{{ 'Giảng viên' if r.reader_type == 'lecturer' else 'Sinh viên' }}</td>
+                    <td>{{ r.faculty_name or '-' }}{% if r.class_name %} ({{ r.class_name }}){% endif %}</td>
+                    <td><strong>{{ r.card_number or '-' }}</strong></td>
+                    <td>{{ r.expiry_date.strftime('%d/%m/%Y') if r.expiry_date else '-' }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if r.card_status == 'active' else 'danger' }}">
+                            {{ r.card_status }}
+                        </span>
+                    </td>
+                    <td class="d-flex gap-1">
+                        {% if r.card_id %}
+                        <form method="POST" action="{{ url_for('auth.toggle_card', card_id=r.card_id) }}">
+                            <button class="btn btn-xs btn-sm btn-outline-{{ 'danger' if r.card_status == 'active' else 'success' }}">
+                                {{ 'Khóa' if r.card_status == 'active' else 'Mở' }}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('auth.extend_card', card_id=r.card_id) }}">
+                            <button class="btn btn-xs btn-sm btn-outline-primary">Gia hạn 1 năm</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-3">Chưa có bạn đọc nào.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

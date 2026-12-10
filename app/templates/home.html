@@ -1,0 +1,192 @@
+{% extends "layouts/base.html" %}
+{% block title %}Trang nhất — Trung tâm Học liệu &amp; Thư viện UED{% endblock %}
+
+{% block outer_content %}
+<div class="row g-4">
+    <!-- Cột chính (trái) -->
+    <div class="col-lg-8">
+        <!-- Banner Carousel -->
+        <div class="ued-section-box p-3 mb-4">
+            <div id="uedBannerCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="ued-carousel-slide">
+                            <div class="position-relative">
+                                <span class="ued-pill-gold mb-2">KHÔNG GIAN HỌC LIỆU SỐ &amp; THƯ VIỆN</span>
+                                <h2 class="h4 fw-bold mb-2">
+                                    Hệ thống Quản lý Thư viện &amp; Tra cứu Giáo trình Trực tuyến ĐHSP – ĐHĐN
+                                </h2>
+                                <p class="mb-0 small opacity-90">
+                                    Tra cứu nhanh vị trí tầng/kệ, đăng ký giữ sách trực tuyến trước khi đến quầy thủ thư tầng 1 và theo dõi hạn trả sách.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="ued-carousel-slide">
+                            <div class="position-relative">
+                                <span class="ued-pill-gold mb-2">HỖ TRỢ SINH VIÊN KHÓA MỚI</span>
+                                <h2 class="h4 fw-bold mb-2">
+                                    Cấp thẻ bạn đọc điện tử &amp; Mượn giáo trình chuyên ngành theo 13 Khoa
+                                </h2>
+                                <p class="mb-0 small opacity-90">
+                                    Sinh viên được mượn tối đa 5 cuốn trong 14 ngày; Giảng viên được mượn tối đa 10 cuốn trong 30 ngày.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-2">
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-target="#uedBannerCarousel" data-bs-slide="prev">&lsaquo;</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-target="#uedBannerCarousel" data-bs-slide="next">&rsaquo;</button>
+                </div>
+            </div>
+
+            <div class="list-group list-group-flush mt-2 small">
+                <a href="/books/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-1">
+                    <span><span class="badge bg-info-subtle text-primary me-2">Mới</span> Cập nhật danh mục giáo trình các học phần Sư phạm &amp; CNTT</span>
+                    <span class="text-muted">Xem &rarr;</span>
+                </a>
+                <a href="/circulation/" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-1">
+                    <span><span class="badge bg-success-subtle text-success me-2">Hướng dẫn</span> Quy trình mượn – trả – gia hạn sách trực tuyến</span>
+                    <span class="text-muted">Xem &rarr;</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Tra cứu OPAC nhanh -->
+        <div class="ued-section-box mb-4">
+            <div class="ued-section-header">
+                <span>TRA CỨU MỤC LỤC TRỰC TUYẾN NHANH (OPAC)</span>
+                <a href="/books/" class="text-warning text-decoration-none small fw-semibold">Tìm kiếm nâng cao &rarr;</a>
+            </div>
+            <div class="p-3">
+                <form method="GET" action="/books/" class="row g-2">
+                    <div class="col-md-5">
+                        <input type="text" name="q" class="form-control form-control-sm" placeholder="Nhập tên sách, giáo trình, tác giả, mã...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="faculty_id" class="form-select form-select-sm">
+                            <option value="">-- Tất cả 13 Khoa --</option>
+                            {% for f in faculties %}
+                                <option value="{{ f.id }}">{{ f.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">Còn &amp; Hết</option>
+                            <option value="available">Còn sách</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm ued-btn-pastel w-100">Tra cứu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lưới 13 Khoa ĐHSP Đà Nẵng -->
+        <div class="ued-section-box p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-3 flex-wrap gap-2">
+                <h2 class="h6 fw-bold mb-0">TRA CỨU GIÁO TRÌNH THEO 13 KHOA – TRƯỜNG ĐHSP ĐÀ NẴNG</h2>
+                <span class="small text-muted">Bấm chọn khoa để lọc tài liệu</span>
+            </div>
+            <div class="row g-2">
+                {% for f in faculties %}
+                <div class="col-md-4 col-sm-6">
+                    <a href="/books/?faculty_id={{ f.id }}" class="ued-faculty-tile">
+                        <span class="text-truncate me-2">{{ f.name }}</span>
+                        <span class="ued-count-pill">{{ f.book_count }}</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Lưới Thẻ Sách / Giáo trình 2 cột -->
+        <div class="row g-3">
+            {% for b in books %}
+            <div class="col-md-6">
+                <div class="ued-book-card">
+                    <div class="ued-book-head">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="ued-book-code">{{ b.isbn or ('GT' ~ '%03d'|format(b.id)) }}</span>
+                            <span class="ued-pill-gold">{{ b.category_name or 'Giáo trình' }}</span>
+                        </div>
+                        <div class="fw-bold">{{ b.title }}</div>
+                    </div>
+                    <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="small mb-1"><strong>Tác giả:</strong> {{ b.author }}</div>
+                            <div class="small text-primary mb-2">{{ b.faculty_name or 'Thư viện UED' }}</div>
+                            <div class="ued-shelf-tag mb-2">{{ b.shelf_location or 'Tầng 2 - Kệ Giáo trình' }}</div>
+                            <div class="d-flex justify-content-between align-items-center small mb-3">
+                                <span class="badge bg-success-subtle text-success">
+                                    Còn {{ b.available_copies }}/{{ b.total_copies }} cuốn
+                                </span>
+                                <span class="text-muted">{{ b.publish_year or '2024' }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/books/" class="btn btn-sm btn-outline-secondary flex-fill">Bản sao</a>
+                            <a href="/circulation/" class="btn btn-sm ued-btn-pastel flex-fill">+ Giỏ mượn</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Cột phải: Đăng nhập & Danh mục 13 Khoa -->
+    <div class="col-lg-4">
+        <div class="ued-section-box mb-4">
+            <div class="ued-section-header">
+                <span>{% if current_user %}TÀI KHOẢN ĐANG ĐĂNG NHẬP{% else %}ĐĂNG NHẬP BẠN ĐỌC{% endif %}</span>
+            </div>
+            <div class="p-3">
+                {% if current_user %}
+                    <p class="mb-1 fw-bold">{{ current_user.full_name }}</p>
+                    <p class="small text-muted mb-3">
+                        Tên đăng nhập: <code>{{ current_user.username }}</code><br>
+                        Vai trò: <span class="badge bg-info-subtle text-primary">{{ current_user.role }}</span>
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="/auth/" class="btn btn-sm ued-btn-pastel">
+                            {{ 'Quản lý Bạn đọc & Thẻ' if current_user.role in ['admin', 'librarian'] else 'Xem Hồ sơ & Thẻ UED' }}
+                        </a>
+                        <a href="/auth/logout" class="btn btn-sm btn-outline-secondary">Đăng xuất</a>
+                    </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('auth.login') }}">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Tên đăng nhập / Mã SV</label>
+                            <input type="text" name="username" class="form-control form-control-sm" placeholder="admin hoặc sv001..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold mb-1">Mật khẩu</label>
+                            <input type="password" name="password" class="form-control form-control-sm" placeholder="Nhập mật khẩu..." required>
+                        </div>
+                        <button type="submit" class="btn btn-sm ued-btn-pastel w-100">Đăng nhập</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ued-section-box">
+            <div class="ued-section-header">
+                <span>DANH MỤC 13 KHOA ĐHSP</span>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for f in faculties %}
+                <a href="/books/?faculty_id={{ f.id }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center small">
+                    <span>&rsaquo; {{ f.name }}</span>
+                    <span class="text-muted">({{ f.book_count }})</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

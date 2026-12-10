@@ -1,0 +1,29 @@
+{% extends "layouts/base.html" %}
+{% block title %}Đăng nhập — Thư viện UED{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 text-center text-primary mb-3">Đăng nhập Thư viện UED</h2>
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input type="text" name="username" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+                </form>
+                <hr>
+                <p class="small text-muted mb-0">
+                    Tài khoản mẫu sau khi chạy <code>init_db.py</code>:
+                    <code>admin</code> / <code>thuthu</code> / <code>gv001</code> / <code>sv001</code> (mật khẩu: <code>123456</code>).
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
