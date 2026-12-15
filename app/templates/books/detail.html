@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% set staff = session.get('role') in ('admin', 'librarian') %}
+{% block title %}{{ title.title }} — Thư viện UED{% endblock %}
+{% block content %}
+{% include "books/_flash.html" %}
+<a href="{{ url_for('books.index') }}">&larr; Quay lại danh sách</a>
+<h1 class="mt-2">{{ title.title }}
+  {% if title.is_textbook %}<span class="badge text-bg-info fs-6">Giáo trình</span>{% endif %}</h1>
+
+<dl class="row">
+  <dt class="col-sm-3">Tác giả</dt><dd class="col-sm-9">{{ title.author_names or '—' }}</dd>
+  <dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">{{ title.isbn or '—' }}</dd>
+  <dt class="col-sm-3">Nhà xuất bản</dt><dd class="col-sm-9">{{ title.publisher or '—' }}{% if title.publish_year %}, {{ title.publish_year }}{% endif %}{% if title.edition %} ({{ title.edition }}){% endif %}</dd>
+  <dt class="col-sm-3">Khoa</dt><dd class="col-sm-9">{{ title.faculty_name or '—' }}</dd>
+  <dt class="col-sm-3">Thể loại</dt><dd class="col-sm-9">{{ title.category_name or '—' }}</dd>
+  <dt class="col-sm-3">Số trang / Ngôn ngữ</dt><dd class="col-sm-9">{{ title.pages or '—' }} / {{ title.language }}</dd>
+  <dt class="col-sm-3">Tình trạng</dt><dd class="col-sm-9">Còn {{ title.available_copies }} trên {{ title.total_copies }} bản</dd>
+</dl>
+{% if title.description %}<p>{{ title.description }}</p>{% endif %}
+
+{% if staff %}
+<div class="d-flex gap-2 mb-4">
+  <a class="btn btn-primary btn-sm" href="{{ url_for('books.edit', title_id=title.id) }}">Sửa thông tin</a>
+  <form method="post" action="{{ url_for('books.delete', title_id=title.id) }}" onsubmit="return confirm('Xóa đầu sách này cùng toàn bộ bản sao?')">
+    <button class="btn btn-outline-danger btn-sm">Xóa đầu sách</button></form>
+</div>
+{% endif %}
+
+<h2>Bản sao</h2>
+<table class="table table-sm align-middle">
+  <thead><tr><th>Mã vạch</th><th>Vị trí</th><th>Giá bìa</th><th>Trạng thái</th>{% if staff %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for c in title.copies %}
+    <tr>
+      {% if staff %}
+        {% set fid = 'copy-' ~ c.id %}
+        <td><code>{{ c.barcode }}</code><form id="{{ fid }}" method="post" action="{{ url_for('books.update_copy', copy_id=c.id) }}"></form></td>
+        <td><input form="{{ fid }}" class="form-control form-control-sm" name="location" value="{{ c.location or '' }}" aria-label="Vị trí"></td>
+        <td><input form="{{ fid }}" class="form-control form-control-sm" name="price" value="{{ c.price|int }}" style="max-width:110px" aria-label="Giá bìa"></td>
+        <td><select form="{{ fid }}" class="form-select form-select-sm" name="status" aria-label="Trạng thái" {{ 'disabled' if c.status in CopyStatus.LOCKED }}>
+          {% for s, label in CopyStatus.LABELS.items() %}
+            {% if s in CopyStatus.MANUAL or s == c.status %}<option value="{{ s }}" {{ 'selected' if s == c.status }}>{{ label }}</option>{% endif %}
+          {% endfor %}</select></td>
+        <td class="text-nowrap">
+          <button form="{{ fid }}" class="btn btn-sm btn-outline-primary">Lưu</button>
+          <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ url_for('books.barcode_label', copy_id=c.id) }}">Mã vạch</a>
+          <button form="{{ fid }}" class="btn btn-sm btn-outline-danger" formaction="{{ url_for('books.delete_copy', copy_id=c.id) }}" onclick="return confirm('Xóa bản sao {{ c.barcode }}?')">Xóa</button>
+        </td>
+      {% else %}
+        <td><code>{{ c.barcode }}</code></td><td>{{ c.location or '—' }}</td><td>{{ c.price|int }} đ</td><td>{{ c.status_label }}</td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted py-3">Chưa có bản sao nào.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if staff %}
+<h3 class="h5 mt-4">Thêm bản sao</h3>
+<form method="post" action="{{ url_for('books.add_copies', title_id=title.id) }}" class="row g-2">
+  <div class="col-md-2"><input class="form-control" type="number" name="quantity" min="1" max="100" value="1" aria-label="Số lượng"></div>
+  <div class="col-md-3"><input class="form-control" name="location" placeholder="Vị trí kệ, vd Kho Toán - A2"></div>
+  <div class="col-md-2"><input class="form-control" name="price" placeholder="Giá bìa (đ)"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="acquired_date" aria-label="Ngày nhập kho"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Thêm bản sao</button></div>
+</form>
+{% endif %}
+{% endblock %}

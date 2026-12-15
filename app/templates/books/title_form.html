@@ -1,0 +1,38 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ 'Sửa đầu sách' if title else 'Thêm đầu sách' }} — Thư viện UED{% endblock %}
+{% block content %}
+{% include "books/_flash.html" %}
+{% set v = form if form else {} %}
+<h1>{{ 'Sửa đầu sách' if title else 'Thêm đầu sách' }}</h1>
+<form method="post" class="row g-3" style="max-width:880px">
+  <div class="col-12"><label class="form-label">Nhan đề *</label>
+    <input class="form-control" name="title" required value="{{ v.get('title', title.title if title else '') }}"></div>
+  <div class="col-md-8"><label class="form-label">Tác giả (cách nhau bằng dấu chấm phẩy)</label>
+    <input class="form-control" name="authors" value="{{ v.get('authors', (title.author_names or '').replace(', ', '; ') if title else '') }}"></div>
+  <div class="col-md-4"><label class="form-label">ISBN</label>
+    <input class="form-control" name="isbn" value="{{ v.get('isbn', title.isbn or '' if title else '') }}"></div>
+  <div class="col-md-6"><label class="form-label">Nhà xuất bản</label>
+    <input class="form-control" name="publisher" value="{{ v.get('publisher', title.publisher or '' if title else '') }}"></div>
+  <div class="col-md-2"><label class="form-label">Năm XB</label>
+    <input class="form-control" name="publish_year" value="{{ v.get('publish_year', title.publish_year or '' if title else '') }}"></div>
+  <div class="col-md-2"><label class="form-label">Lần tái bản</label>
+    <input class="form-control" name="edition" value="{{ v.get('edition', title.edition or '' if title else '') }}"></div>
+  <div class="col-md-2"><label class="form-label">Số trang</label>
+    <input class="form-control" name="pages" value="{{ v.get('pages', title.pages or '' if title else '') }}"></div>
+  <div class="col-md-4"><label class="form-label">Khoa</label>
+    <select class="form-select" name="faculty_id"><option value="">— Chưa chọn —</option>
+      {% for f in faculties %}<option value="{{ f.id }}" {{ 'selected' if (v.get('faculty_id', title.faculty_id if title else ''))|string == f.id|string }}>{{ f.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Thể loại</label>
+    <select class="form-select" name="category_id"><option value="">— Chưa chọn —</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if (v.get('category_id', title.category_id if title else ''))|string == c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Ngôn ngữ</label>
+    <input class="form-control" name="language" value="{{ v.get('language', title.language if title else 'Tiếng Việt') }}"></div>
+  <div class="col-12"><div class="form-check">
+    <input class="form-check-input" type="checkbox" id="is_textbook" name="is_textbook" value="1" {{ 'checked' if v.get('is_textbook', title.is_textbook if title else False) }}>
+    <label class="form-check-label" for="is_textbook">Đây là giáo trình</label></div></div>
+  <div class="col-12"><label class="form-label">Mô tả</label>
+    <textarea class="form-control" rows="3" name="description">{{ v.get('description', title.description or '' if title else '') }}</textarea></div>
+  <div class="col-12"><button class="btn btn-primary">Lưu đầu sách</button>
+    <a class="btn btn-link" href="{{ url_for('books.index') }}">Hủy</a></div>
+</form>
+{% endblock %}
