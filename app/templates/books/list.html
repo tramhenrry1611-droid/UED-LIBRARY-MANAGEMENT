@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% block title %}Tra cứu sách — Thư viện UED{% endblock %}
+{% block content %}
+{% include "books/_flash.html" %}
+<h1>Tra cứu sách và giáo trình</h1>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ filters.get('q','') }}" placeholder="Nhan đề, tác giả, ISBN…"></div>
+  <div class="col-md-2">
+    <select class="form-select" name="faculty_id"><option value="">Tất cả khoa</option>
+      {% for f in faculties %}<option value="{{ f.id }}" {{ 'selected' if filters.get('faculty_id')|string == f.id|string }}>{{ f.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2">
+    <select class="form-select" name="category_id"><option value="">Tất cả thể loại</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if filters.get('category_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2 d-flex flex-column justify-content-center">
+    <label class="form-check-label"><input type="checkbox" class="form-check-input" name="textbook" value="1" {{ 'checked' if filters.get('textbook') }}> Chỉ giáo trình</label>
+    <label class="form-check-label"><input type="checkbox" class="form-check-input" name="available" value="1" {{ 'checked' if filters.get('available') }}> Còn sách để mượn</label>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Tìm sách</button></div>
+</form>
+
+{% if session.get('role') in ('admin', 'librarian') %}
+<p><a class="btn btn-outline-primary btn-sm" href="{{ url_for('books.create') }}">Thêm đầu sách</a>
+   <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('books.catalog') }}">Quản lý danh mục</a></p>
+{% endif %}
+
+<table class="table table-hover align-middle">
+  <thead><tr><th>Nhan đề</th><th>Tác giả</th><th>Khoa</th><th>Thể loại</th><th class="text-end">Còn / Tổng</th></tr></thead>
+  <tbody>
+  {% for t in pagination.items %}
+    <tr>
+      <td><a href="{{ url_for('books.detail', title_id=t.id) }}">{{ t.title }}</a>
+          {% if t.is_textbook %}<span class="badge text-bg-info">Giáo trình</span>{% endif %}</td>
+      <td>{{ t.author_names or '—' }}</td>
+      <td>{{ t.faculty_name or '—' }}</td>
+      <td>{{ t.category_name or '—' }}</td>
+      <td class="text-end">{{ t.available_copies }} / {{ t.total_copies }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted py-4">Không có sách phù hợp. Thử bỏ bớt bộ lọc hoặc đổi từ khóa.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<nav><ul class="pagination">
+  {% for p in range(1, pagination.pages + 1) %}
+    <li class="page-item {{ 'active' if p == pagination.page }}">
+      <a class="page-link" href="{{ url_for('books.index', page=p, **query_args) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}
