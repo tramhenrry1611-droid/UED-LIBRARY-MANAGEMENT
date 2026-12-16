@@ -1,0 +1,76 @@
+{% extends "layouts/base.html" %}
+{% block title %}Quản lý bạn đọc - Thư viện UED{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Quản lý bạn đọc & thẻ thư viện</h1>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form class="row g-2 mb-3" method="get">
+            <div class="col-md-8">
+                <input class="form-control" name="q" value="{{ keyword }}" placeholder="Tìm theo mã, tên, thẻ hoặc tài khoản">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-outline-primary w-100" type="submit">Tìm kiếm</button>
+            </div>
+        </form>
+        <form class="row g-2" method="post" action="{{ url_for('auth.create_reader') }}">
+            <div class="col-md-3"><input class="form-control" name="username" placeholder="Tên đăng nhập" required></div>
+            <div class="col-md-3"><input class="form-control" name="password" type="password" placeholder="Mật khẩu (mặc định 123456)"></div>
+            <div class="col-md-3"><input class="form-control" name="full_name" placeholder="Họ tên" required></div>
+            <div class="col-md-3"><input class="form-control" name="reader_code" placeholder="Mã SV/Cán bộ" required></div>
+            <div class="col-md-3">
+                <select class="form-select" name="reader_type">
+                    <option value="student">Sinh viên</option>
+                    <option value="lecturer">Giảng viên</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="faculty_id">
+                    <option value="">Chọn khoa</option>
+                    {% for faculty in faculties %}
+                    <option value="{{ faculty.id }}">{{ faculty.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3"><input class="form-control" name="email" type="email" placeholder="Email"></div>
+            <div class="col-md-3"><input class="form-control" name="phone" placeholder="Điện thoại"></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Tạo bạn đọc & cấp thẻ</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive card shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead><tr><th>Mã</th><th>Họ tên</th><th>Số thẻ</th><th>Khoa</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+        {% for reader in readers %}
+        <tr>
+            <td>{{ reader.reader_code }}</td>
+            <td>{{ reader.full_name }}</td>
+            <td>{{ reader.card_number }}</td>
+            <td>{{ reader.faculty_name or '-' }}</td>
+            <td>{{ reader.card_status }}</td>
+            <td>
+                <form class="d-inline" method="post" action="{{ url_for('auth.toggle_card', card_id=reader.card_id) }}">
+                    <button class="btn btn-sm btn-outline-warning">Khóa/Mở</button>
+                </form>
+                <form class="d-inline" method="post" action="{{ url_for('auth.extend_card', card_id=reader.card_id) }}">
+                    <button class="btn btn-sm btn-outline-primary">Gia hạn</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu bạn đọc</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

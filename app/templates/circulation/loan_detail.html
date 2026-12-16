@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block title %}Phiếu mượn #{{ loan.id }} — Thư viện UED{% endblock %}
+{% block content %}
+{% include "circulation/_flash.html" %}
+<a href="{{ url_for('circulation.index') }}">&larr; Danh sách phiếu</a>
+<div class="d-flex justify-content-between flex-wrap gap-2 mt-2 mb-3">
+  <div><h1 class="h2">Phiếu mượn #{{ loan.id }}</h1><p class="text-muted mb-0">{{ loan.full_name }} · {{ loan.reader_code }}</p></div>
+  {% if is_staff %}<a class="btn btn-outline-primary align-self-start" href="{{ url_for('circulation.return_page', q=loan.reader_code) }}">Xử lý trả sách</a>{% endif %}
+</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th>Sách</th><th>Mã vạch</th><th>Hẹn trả</th><th>Trạng thái</th><th>Phạt</th><th>Thao tác</th></tr></thead>
+  <tbody>{% for item in loan.items %}
+    <tr><td>{{ item.title }}</td><td><code>{{ item.barcode }}</code></td>
+      <td>{{ item.due_date.strftime('%d/%m/%Y') if item.due_date else '—' }}</td>
+      <td>{{ 'Đã trả' if item.returned_at else 'Đang mượn' }}</td>
+      <td>{{ item.fine_amount|int }} đ</td><td>
+        {% if not item.returned_at %}
+          <form method="post" action="{{ url_for('circulation.renew_book', detail_id=item.detail_id) }}" class="d-inline">
+            <button class="btn btn-sm btn-outline-primary">Gia hạn</button></form>
+          {% if is_staff %}<form method="post" action="{{ url_for('circulation.return_book', detail_id=item.detail_id) }}" class="d-inline" onsubmit="return confirm('Xác nhận nhận trả bản sao này?')">
+            <button class="btn btn-sm btn-outline-success">Nhận trả</button></form>{% endif %}
+        {% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted">Phiếu chưa có chi tiết sách.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

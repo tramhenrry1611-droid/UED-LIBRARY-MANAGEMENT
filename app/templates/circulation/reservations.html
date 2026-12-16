@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+{% block title %}Đặt giữ chỗ — Thư viện UED{% endblock %}
+{% block content %}
+{% include "circulation/_flash.html" %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div><h1 class="h2 mb-1">Đặt giữ chỗ</h1><p class="text-muted mb-0">Theo dõi thứ tự và trạng thái yêu cầu giữ sách.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('books.index') }}">Tra cứu sách</a>
+</div>
+<form method="get" class="row g-2 mb-3"><div class="col-md-4"><select class="form-select" name="status">
+  <option value="">Mọi trạng thái</option>
+  {% for value, label in [('waiting','Đang chờ'),('ready','Sẵn sàng nhận'),('fulfilled','Đã nhận'),('cancelled','Đã hủy')] %}
+    <option value="{{ value }}" {{ 'selected' if status_filter == value }}>{{ label }}</option>
+  {% endfor %}
+</select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100">Lọc</button></div></form>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead class="table-light"><tr>{% if is_staff %}<th>Bạn đọc</th>{% endif %}<th>Đầu sách</th><th>Ngày đăng ký</th><th>Trạng thái</th><th>Mã bản giữ</th><th></th></tr></thead>
+  <tbody>{% for item in reservations %}
+    <tr>{% if is_staff %}<td>{{ item.full_name }}<small class="text-muted d-block">{{ item.reader_code }}</small></td>{% endif %}
+      <td>{{ item.title }}</td><td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') if item.created_at else '—' }}</td>
+      <td><span class="badge text-bg-{{ 'success' if item.status == 'ready' else ('secondary' if item.status in ('fulfilled','cancelled') else 'warning') }}">
+        {{ {'waiting':'Đang chờ','ready':'Sẵn sàng nhận','fulfilled':'Đã nhận','cancelled':'Đã hủy'}.get(item.status, item.status) }}</span></td>
+      <td><code>{{ item.reserved_barcode or '—' }}</code></td>
+      <td>{% if item.status in ('waiting','ready') %}<form method="post" action="{{ url_for('circulation.cancel_reservation', reservation_id=item.id) }}" onsubmit="return confirm('Hủy yêu cầu giữ chỗ này?')"><button class="btn btn-sm btn-outline-danger">Hủy</button></form>{% endif %}</td>
+    </tr>
+  {% else %}<tr><td colspan="{{ 6 if is_staff else 5 }}" class="text-center text-muted py-4">Chưa có yêu cầu giữ chỗ.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

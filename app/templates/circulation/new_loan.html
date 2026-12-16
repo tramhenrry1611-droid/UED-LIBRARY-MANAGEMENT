@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% block title %}Lập phiếu mượn — Thư viện UED{% endblock %}
+{% block content %}
+{% include "circulation/_flash.html" %}
+<div class="mb-4"><a href="{{ url_for('circulation.index') }}">&larr; Danh sách phiếu</a><h1 class="h2 mt-2">Lập phiếu mượn mới</h1></div>
+<form method="post" class="card shadow-sm"><div class="card-body">
+  <div class="mb-4 position-relative">
+    <label class="form-label" for="reader-search">Tìm độc giả</label>
+    <input id="reader-search" class="form-control" autocomplete="off" placeholder="Nhập mã bạn đọc, họ tên hoặc số thẻ">
+    <input id="reader-id" type="hidden" name="reader_id">
+    <div id="reader-results" class="list-group position-absolute w-100 shadow" style="z-index:5"></div>
+    <div id="reader-limit" class="form-text" role="status">Chọn độc giả để kiểm tra hạn mức.</div>
+  </div>
+  <div class="mb-3"><label class="form-label" for="barcodes">Mã vạch sách</label>
+    <textarea id="barcodes" class="form-control" name="barcodes_text" rows="5" required placeholder="Mỗi dòng một mã vạch; có thể quét lần lượt bằng máy quét"></textarea>
+    <div class="form-text">Thời hạn mượn được tính theo loại độc giả. Sách đang được giữ chỗ chỉ có thể cấp cho đúng người được giữ.</div>
+  </div>
+  <div class="d-flex gap-2"><button class="btn btn-primary">Tạo phiếu mượn</button><a class="btn btn-outline-secondary" href="{{ url_for('circulation.index') }}">Hủy</a></div>
+</div></form>
+<script>
+const searchInput = document.getElementById("reader-search");
+const results = document.getElementById("reader-results");
+const readerId = document.getElementById("reader-id");
+const limitMessage = document.getElementById("reader-limit");
+let searchTimer;
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  readerId.value = "";
+  limitMessage.textContent = "Chọn độc giả để kiểm tra hạn mức.";
+  if (searchInput.value.trim().length < 2) { results.replaceChildren(); return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const response = await fetch(`{{ url_for('circulation.api_readers') }}?q=${encodeURIComponent(searchInput.value.trim())}`);
+      if (!response.ok) throw new Error("Không thể tìm độc giả.");
+      const readers = await response.json();
+      results.replaceChildren();
+      readers.forEach(reader => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action";
+        button.textContent = `${reader.full_name} (${reader.reader_code}) · ${reader.reader_type}`;
+        button.addEventListener("click", async () => {
+          readerId.value = reader.reader_id;
+          searchInput.value = `${reader.full_name} (${reader.reader_code})`;
+          results.replaceChildren();
+          try {
+            const response = await fetch(`{{ url_for('circulation.api_reader_limit', reader_id=0) }}`.replace("/0/", `/${reader.reader_id}/`));
+            const info = await response.json();
+            limitMessage.textContent = info.message || info.error;
+            limitMessage.className = `form-text ${info.allowed === false ? "text-danger" : "text-success"}`;
+          } catch (_) { limitMessage.textContent = "Không kiểm tra được hạn mức."; }
+        });
+        results.append(button);
+      });
+    } catch (error) {
+      results.replaceChildren();
+      limitMessage.textContent = error.message;
+    }
+  }, 200);
+});
+</script>
+{% endblock %}

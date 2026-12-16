@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+{% block title %}Nhận trả sách — Thư viện UED{% endblock %}
+{% block content %}
+{% include "circulation/_flash.html" %}
+<a href="{{ url_for('circulation.index') }}">&larr; Danh sách phiếu</a>
+<h1 class="h2 mt-2 mb-3">Xử lý trả sách</h1>
+<form method="get" class="row g-2 mb-3"><div class="col-md-10"><input class="form-control" name="q" value="{{ query }}" placeholder="Tìm mã độc giả, họ tên hoặc mã vạch"></div><div class="col-md-2"><button class="btn btn-outline-primary w-100">Tìm kiếm</button></div></form>
+{% for loan in loans %}
+  <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span><strong>#{{ loan.id }}</strong> · {{ loan.full_name }} ({{ loan.reader_code }})</span><a href="{{ url_for('circulation.loan_detail', slip_id=loan.id) }}">Mở phiếu</a></div>
+    <div class="list-group list-group-flush">
+    {% for item in loan.items %}{% if not item.returned_at %}
+      <div class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+        <span>{{ item.title }} <code class="ms-2">{{ item.barcode }}</code></span>
+        <form method="post" action="{{ url_for('circulation.return_book', detail_id=item.detail_id) }}" onsubmit="return confirm('Xác nhận nhận trả bản sao {{ item.barcode }}?')"><button class="btn btn-sm btn-success">Nhận trả</button></form>
+      </div>
+    {% endif %}{% endfor %}
+    </div>
+  </div>
+{% else %}<div class="alert alert-info">Không tìm thấy phiếu mượn đang hoạt động.</div>{% endfor %}
+{% endblock %}
