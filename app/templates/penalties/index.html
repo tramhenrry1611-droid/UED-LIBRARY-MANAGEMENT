@@ -1,10 +1,65 @@
 {% extends "layouts/base.html" %}
 {% block title %}Vi phạm &amp; Phạt — Thư viện UED{% endblock %}
 {% block content %}
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h2 class="h4">Mô-đun 4: Vi phạm, Phạt quá hạn &amp; Thông báo</h2>
-        <p class="text-muted mb-0">Phụ trách: Ngân — Thư mục <code>app/modules/penalties/</code></p>
-    </div>
+{% include "books/_flash.html" %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Vi phạm, Phạt quá hạn &amp; Thông báo</h2>
+  <form method="post" action="{{ url_for('penalties.scan') }}">
+    <button class="btn btn-primary">Quét quá hạn &amp; gửi nhắc ngay</button>
+  </form>
 </div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Sách đang quá hạn</div><div class="fs-4">{{ summary.overdue_loans }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Phiếu phạt chưa thu</div><div class="fs-4">{{ summary.unpaid_count|int }}</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Tiền phạt chưa thu</div><div class="fs-4">{{ '{:,.0f}'.format(summary.unpaid_amount|int).replace(',', '.') }} đ</div></div></div></div>
+  <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+    <div class="text-muted small">Email chờ/lỗi chưa gửi</div><div class="fs-4">{{ summary.email_waiting|int }}</div></div></div></div>
+</div>
+
+<h3 class="h6">Phiếu phạt</h3>
+<form class="mb-2" method="get">
+  <select name="status" class="form-select w-auto d-inline" onchange="this.form.submit()">
+    {% for v, l in [('unpaid','Chưa thu'),('paid','Đã thu'),('waived','Đã miễn'),('','Tất cả')] %}
+    <option value="{{ v }}" {{ 'selected' if v == status else '' }}>{{ l }}</option>{% endfor %}
+  </select>
+</form>
+<div class="table-responsive card shadow-sm mb-4"><table class="table table-sm mb-0 align-middle">
+  <thead><tr><th>Bạn đọc</th><th>Sách</th><th>Loại</th><th>Ngày trễ</th><th>Số tiền</th><th>Trạng thái</th><th></th></tr></thead>
+  <tbody>
+  {% for p in penalties %}
+  <tr>
+    <td>{{ p.reader_code }} — {{ p.full_name }}</td>
+    <td>{{ p.title }}<br><small class="text-muted">{{ p.barcode }}</small></td>
+    <td>{{ {'overdue':'Trả trễ','lost':'Mất sách','damaged':'Hư hỏng'}[p.type] }}</td>
+    <td>{{ p.days_overdue }}{% if p.returned_at is none %} <span class="badge bg-warning text-dark">chưa trả</span>{% endif %}</td>
+    <td>{{ '{:,.0f}'.format(p.amount|int).replace(',', '.') }} đ</td>
+    <td>{{ {'unpaid':'Chưa thu','paid':'Đã thu','waived':'Đã miễn'}[p.status] }}</td>
+    <td class="text-nowrap">{% if p.status == 'unpaid' %}
+      <form class="d-inline" method="post" action="{{ url_for('penalties.pay', penalty_id=p.id, status=status) }}"><button class="btn btn-sm btn-success">Thu</button></form>
+      <form class="d-inline" method="post" action="{{ url_for('penalties.waive', penalty_id=p.id, status=status) }}"><button class="btn btn-sm btn-outline-secondary">Miễn</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="text-center text-muted py-3">Không có phiếu phạt.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h3 class="h6">Thông báo gần đây</h3>
+<div class="table-responsive card shadow-sm"><table class="table table-sm mb-0">
+  <thead><tr><th>Thời gian</th><th>Bạn đọc</th><th>Nội dung</th><th>Email</th></tr></thead>
+  <tbody>
+  {% for n in notifications %}
+  <tr>
+    <td class="text-nowrap">{{ n.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+    <td>{{ n.reader_code }}<br><small class="text-muted">{{ n.email or 'chưa có email' }}</small></td>
+    <td><strong>{{ n.title }}</strong><br><small>{{ n.message }}</small></td>
+    <td>{% set cls = {'sent':'success','failed':'danger','pending':'warning','skipped':'secondary'}[n.email_status] %}
+      <span class="badge bg-{{ cls }}">{{ {'sent':'Đã gửi','failed':'Lỗi','pending':'Chờ gửi','skipped':'Không có email'}[n.email_status] }}</span>
+      {% if n.email_error %}<br><small class="text-muted">{{ n.email_error }}</small>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="4" class="text-center text-muted py-3">Chưa có thông báo.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
 {% endblock %}

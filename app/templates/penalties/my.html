@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}
+{% block title %}Thông báo &amp; Tiền phạt của tôi — Thư viện UED{% endblock %}
+{% block content %}
+{% include "books/_flash.html" %}
+<h2 class="h4 mb-3">Thông báo &amp; tiền phạt của tôi</h2>
+<h3 class="h6">Tiền phạt</h3>
+<ul class="list-group mb-4">
+  {% for p in penalties %}<li class="list-group-item d-flex justify-content-between">
+    <span>{{ p.title }} — {{ {'overdue':'trả trễ','lost':'mất sách','damaged':'hư hỏng'}[p.type] }}</span>
+    <span>{{ '{:,.0f}'.format(p.amount|int).replace(',', '.') }} đ ({{ {'unpaid':'chưa nộp','paid':'đã nộp','waived':'đã miễn'}[p.status] }})</span></li>
+  {% else %}<li class="list-group-item text-muted">Không có khoản phạt.</li>{% endfor %}
+</ul>
+<h3 class="h6">Thông báo</h3>
+<ul class="list-group">
+  {% for n in notifications %}<li class="list-group-item {{ '' if n.is_read else 'list-group-item-warning' }}">
+    <div class="d-flex justify-content-between"><strong>{{ n.title }}</strong><small>{{ n.created_at.strftime('%d/%m/%Y %H:%M') }}</small></div>
+    <div>{{ n.message }}</div>
+    {% if not n.is_read %}<form method="post" action="{{ url_for('penalties.read', notification_id=n.id) }}"><button class="btn btn-sm btn-link p-0">Đánh dấu đã đọc</button></form>{% endif %}</li>
+  {% else %}<li class="list-group-item text-muted">Chưa có thông báo.</li>{% endfor %}
+</ul>
+{% endblock %}
