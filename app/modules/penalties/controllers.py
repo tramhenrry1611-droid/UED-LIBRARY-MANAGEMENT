@@ -1,90 +1,109 @@
+
 """Lớp Controller cho mô-đun Penalties."""
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash
+)
 
-from app.modules.auth.decorators import login_required, role_required
-
-from . import models, services
-from .services import ServiceError
+from app.modules.penalties import services
 
 penalties_bp = Blueprint("penalties", __name__)
 
-STAFF = ("admin", "librarian")
-
 
 @penalties_bp.route("/")
-@role_required(*STAFF)
 def index():
-    """Trang Vi phạm & Phạt: tổng quan, danh sách phạt, thông báo."""
-    status = request.args.get("status", "unpaid")
+    """Trang chính mô-đun Vi phạm và Phạt quá hạn."""
+
+    penalties = services.get_penalty_list()
+
     return render_template(
         "penalties/index.html",
-        summary=models.summary(),
-        penalties=models.list_penalties(status or None),
-        notifications=models.list_notifications(),
-        status=status,
+        penalties=penalties
     )
 
 
-@penalties_bp.route("/scan", methods=["POST"])
-@role_required(*STAFF)
-def scan():
-    """Chạy ngay việc quét quá hạn, tính phạt và gửi email nhắc."""
-    r = services.run_scan()
-    msg = (f"Đã quét: {r['overdue_loans']} sách quá hạn, {r['new_penalties']} phiếu phạt mới, "
-           f"{r['overdue_notices']} nhắc quá hạn, {r['due_soon_notices']} nhắc sắp đến hạn, "
-           f"{r['locked_cards']} thẻ bị khóa.")
-    e = r["email"]
-    if e:
-        msg += f" Email: {e['sent']} đã gửi, {e['failed']} lỗi, {e['skipped']} bỏ qua (bạn đọc không có email)"
-        if e["pending"]:
-            msg += f", {e['pending']} đang chờ vì chưa cấu hình SMTP"
-        msg += "."
-    flash(msg, "info")
+@penalties_bp.route("/reader/<int:reader_id>")
+def reader_penalties(reader_id):
+    """Hiển thị danh sách phiếu phạt của độc giả."""
+
+    penalties = services.get_reader_penalties(reader_id)
+
+    return render_template(
+        "penalties/index.html",
+        penalties=penalties
+    )
+
+
+@penalties_bp.route("/pay/<int:penalty_id>", methods=["POST"])
+def pay(penalty_id):
+    """Thanh toán phiếu phạt."""
+
+    try:
+        services.pay_penalty(penalty_id)
+        flash("Thanh toán tiền phạt thành công!", "success")
+
+    except ValueError as e:
+        flash(str(e), "warning")
+
+    except Exception:
+        flash("Có lỗi xảy ra khi thanh toán.", "danger")
+
     return redirect(url_for("penalties.index"))
 
 
-@penalties_bp.route("/<int:penalty_id>/pay", methods=["POST"])
-@role_required(*STAFF)
-def pay(penalty_id):
-    try:
-        services.pay_penalty(penalty_id)
-        flash("Đã ghi nhận thu phạt.", "success")
-    except ServiceError as err:
-        flash(str(err), "danger")
-    return redirect(url_for("penalties.index", status=request.args.get("status", "unpaid")))
-
-
-@penalties_bp.route("/<int:penalty_id>/waive", methods=["POST"])
-@role_required(*STAFF)
+@penalties_bp.route("/waive/<int:penalty_id>", methods=["POST"])
 def waive(penalty_id):
+    """Miễn tiền phạt."""
+
     try:
         services.waive_penalty(penalty_id)
-        flash("Đã miễn phạt.", "info")
-    except ServiceError as err:
-        flash(str(err), "danger")
-    return redirect(url_for("penalties.index", status=request.args.get("status", "unpaid")))
+        flash("Đã miễn khoản tiền phạt!", "success")
+
+    except ValueError as e:
+        flash(str(e), "warning")
+
+    except Exception:
+        flash("Có lỗi xảy ra khi miễn tiền phạt.", "danger")
+
+    return redirect(url_for("penalties.index"))
 
 
-@penalties_bp.route("/my")
-@login_required
-def my():
-    """Bạn đọc xem thông báo và tiền phạt của chính mình."""
-    reader_id = models.get_reader_id_by_user(session["user"]["id"])
-    if reader_id is None:
-        flash("Tài khoản này chưa có hồ sơ bạn đọc.", "warning")
-        return redirect(url_for("auth.index"))
+@penalties_bp.route("/notifications/<int:reader_id>")
+def notifications(reader_id):
+    """Hiển thị thông báo của độc giả."""
+
+    notifications = services.get_reader_notifications(reader_id)
+
     return render_template(
-        "penalties/my.html",
-        penalties=models.list_reader_penalties(reader_id),
-        notifications=models.list_notifications(reader_id),
+        "penalties/notifications.html",
+        notifications=notifications
     )
 
 
-@penalties_bp.route("/my/<int:notification_id>/read", methods=["POST"])
-@login_required
-def read(notification_id):
-    reader_id = models.get_reader_id_by_user(session["user"]["id"])
-    if reader_id is not None:
-        models.mark_read(reader_id, notification_id)
-    return redirect(url_for("penalties.my"))
+@penalties_bp.route(
+    "/notifications/read/<int:notification_id>",
+    methods=["POST"]
+)
+def mark_read(notification_id):
+    """Đánh dấu thông báo đã đọc."""
+
+    try:
+        services.mark_notification_read(notification_id)
+        flash("Đã đánh dấu thông báo đã đọc!", "success")
+
+    except Exception:
+        flash("Không thể cập nhật thông báo.", "danger")
+
+    reader_id = request.args.get("reader_id")
+
+    if reader_id:
+        return redirect(
+            url_for("penalties.notifications", reader_id=reader_id)
+        )
+
+    return redirect(url_for("penalties.index"))
