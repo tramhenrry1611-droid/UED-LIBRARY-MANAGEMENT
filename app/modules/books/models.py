@@ -93,24 +93,45 @@ def faculty_code_exists(code, exclude_id=0):
 
 def catalog_save(kind, item_id, name, code=None, description=None):
     table = CATALOG_TABLES[kind]
+
     with db_cursor(commit=True) as cur:
         if kind == "faculty":
+            # Khoa chuyên ngành: chỉ lưu tên, không sử dụng mã khoa
             if item_id:
-                cur.execute("UPDATE faculties SET name=%s, code=%s WHERE id=%s", (name, code, item_id))
+                cur.execute(
+                    "UPDATE faculties SET name=%s WHERE id=%s",
+                    (name, item_id)
+                )
             else:
-                cur.execute("INSERT INTO faculties (code, name) VALUES (%s, %s)", (code, name))
+                cur.execute(
+                    "INSERT INTO faculties (name) VALUES (%s)",
+                    (name,)
+                )
+
         elif kind == "category":
             if item_id:
-                cur.execute("UPDATE categories SET name=%s, description=%s WHERE id=%s",
-                            (name, description, item_id))
+                cur.execute(
+                    "UPDATE categories SET name=%s, description=%s WHERE id=%s",
+                    (name, description, item_id)
+                )
             else:
-                cur.execute("INSERT INTO categories (name, description) VALUES (%s, %s)",
-                            (name, description))
+                cur.execute(
+                    "INSERT INTO categories (name, description) VALUES (%s, %s)",
+                    (name, description)
+                )
+
         else:
             if item_id:
-                cur.execute(f"UPDATE {table} SET name=%s WHERE id=%s", (name, item_id))
+                cur.execute(
+                    f"UPDATE {table} SET name=%s WHERE id=%s",
+                    (name, item_id)
+                )
             else:
-                cur.execute(f"INSERT INTO {table} (name) VALUES (%s)", (name,))
+                cur.execute(
+                    f"INSERT INTO {table} (name) VALUES (%s)",
+                    (name,)
+                )
+
         return item_id or cur.lastrowid
 
 

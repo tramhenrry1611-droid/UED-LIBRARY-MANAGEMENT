@@ -1,34 +1,90 @@
+
 {% extends "layouts/base.html" %}
-{% macro section(kind, heading, items, with_code=False, with_desc=False) %}
+
+{% macro section(kind, heading, items, with_desc=False) %}
 <section class="mb-5">
   <h2 class="h4">{{ heading }}</h2>
-  <form method="post" action="{{ url_for('books.catalog_save', kind=kind) }}" class="row g-2 mb-2">
-    {% if with_code %}<div class="col-md-2"><input class="form-control" name="code" placeholder="Mã khoa" required></div>{% endif %}
-    <div class="col-md-4"><input class="form-control" name="name" placeholder="Tên" required></div>
-    {% if with_desc %}<div class="col-md-4"><input class="form-control" name="description" placeholder="Mô tả"></div>{% endif %}
-    <div class="col-md-2"><button class="btn btn-primary">Thêm mới</button></div>
+
+  <form method="post"
+        action="{{ url_for('books.catalog_save', kind=kind) }}"
+        class="row g-2 mb-2">
+
+    <div class="col-md-{{ 4 if with_desc else 10 }}">
+      <input class="form-control" name="name" placeholder="Tên" required>
+    </div>
+
+    {% if with_desc %}
+    <div class="col-md-4">
+      <input class="form-control" name="description" placeholder="Mô tả">
+    </div>
+    {% endif %}
+
+    <div class="col-md-2">
+      <button class="btn btn-primary">Thêm mới</button>
+    </div>
   </form>
+
   <table class="table table-sm">
     {% for i in items %}
     {% set fid = kind ~ '-' ~ i.id %}
+
     <tr>
-      {% if with_code %}<td style="width:140px"><input form="{{ fid }}" class="form-control form-control-sm" name="code" value="{{ i.code }}" aria-label="Mã khoa"></td>{% endif %}
-      <td><input form="{{ fid }}" class="form-control form-control-sm" name="name" value="{{ i.name }}" aria-label="Tên">
-        <form id="{{ fid }}" method="post" action="{{ url_for('books.catalog_save', kind=kind) }}"><input type="hidden" name="id" value="{{ i.id }}"></form></td>
-      {% if with_desc %}<td><input form="{{ fid }}" class="form-control form-control-sm" name="description" value="{{ i.description or '' }}" aria-label="Mô tả"></td>{% endif %}
-      <td class="text-nowrap text-end"><button form="{{ fid }}" class="btn btn-sm btn-outline-primary">Lưu</button>
-        <button form="{{ fid }}" class="btn btn-sm btn-outline-danger" formaction="{{ url_for('books.catalog_delete', kind=kind, item_id=i.id) }}" onclick="return confirm('Xóa mục này?')">Xóa</button></td>
+      <td>
+        <input form="{{ fid }}"
+               class="form-control form-control-sm"
+               name="name"
+               value="{{ i.name }}"
+               aria-label="Tên">
+
+        <form id="{{ fid }}"
+              method="post"
+              action="{{ url_for('books.catalog_save', kind=kind) }}">
+          <input type="hidden" name="id" value="{{ i.id }}">
+        </form>
+      </td>
+
+      {% if with_desc %}
+      <td>
+        <input form="{{ fid }}"
+               class="form-control form-control-sm"
+               name="description"
+               value="{{ i.description or '' }}"
+               aria-label="Mô tả">
+      </td>
+      {% endif %}
+
+      <td class="text-nowrap text-end">
+        <button form="{{ fid }}" class="btn btn-sm btn-outline-primary">
+          Lưu
+        </button>
+
+        <button form="{{ fid }}"
+                class="btn btn-sm btn-outline-danger"
+                formaction="{{ url_for('books.catalog_delete', kind=kind, item_id=i.id) }}"
+                onclick="return confirm('Xóa mục này?')">
+          Xóa
+        </button>
+      </td>
     </tr>
-    {% else %}<tr><td class="text-muted">Chưa có mục nào.</td></tr>{% endfor %}
+
+    {% else %}
+    <tr>
+      <td class="text-muted">Chưa có mục nào.</td>
+    </tr>
+    {% endfor %}
   </table>
 </section>
 {% endmacro %}
 
 {% block title %}Quản lý danh mục — Thư viện UED{% endblock %}
+
 {% block content %}
 {% include "books/_flash.html" %}
+
 <h1>Quản lý danh mục</h1>
-{{ section('faculty', 'Khoa chuyên ngành', faculties, with_code=True) }}
+
+{{ section('faculty', 'Khoa chuyên ngành', faculties) }}
 {{ section('category', 'Thể loại', categories, with_desc=True) }}
 {{ section('author', 'Tác giả', authors) }}
+
 {% endblock %}
