@@ -1,3 +1,4 @@
+
 """Lớp Service (luật nghiệp vụ) của mô-đun Books (TV2 - Hoài Linh).
 
 Controllers chỉ gọi hàm trong file này. TV3/TV4/TV5 cũng import các hàm ở mục
@@ -64,19 +65,25 @@ def _clean_title_data(data, current_id=0):
     title = " ".join((data.get("title") or "").split())
     if not title:
         raise ServiceError("Nhan đề sách không được để trống.")
+
     isbn = normalize_isbn(data.get("isbn"))
     if isbn:
         dup = models.title_isbn_exists(isbn, current_id)
         if dup:
             raise ServiceError(f"ISBN {isbn} đã tồn tại (đầu sách: {dup['title']}).")
+
     category_id = _to_int(data.get("category_id"), "Thể loại")
     faculty_id = _to_int(data.get("faculty_id"), "Khoa")
+
     if category_id and not models.catalog_get("category", category_id):
         raise ServiceError("Thể loại không tồn tại.")
+
     if faculty_id and not models.catalog_get("faculty", faculty_id):
         raise ServiceError("Khoa không tồn tại.")
+
     return {
-        "title": title, "isbn": isbn,
+        "title": title,
+        "isbn": isbn,
         "publish_year": _to_int(data.get("publish_year"), "Năm xuất bản", 1000, date.today().year + 1),
         "pages": _to_int(data.get("pages"), "Số trang", 1, 20000),
         "publisher": (data.get("publisher") or "").strip() or None,
@@ -84,7 +91,8 @@ def _clean_title_data(data, current_id=0):
         "language": (data.get("language") or "").strip() or "Tiếng Việt",
         "description": (data.get("description") or "").strip() or None,
         "is_textbook": 1 if str(data.get("is_textbook", "")).lower() in ("1", "true", "on", "yes") else 0,
-        "category_id": category_id, "faculty_id": faculty_id,
+        "category_id": category_id,
+        "faculty_id": faculty_id,
     }
 
 
@@ -135,6 +143,7 @@ def add_copies(title_id, quantity=1, location=None, price=0, acquired_date=None,
     get_title(title_id)
     quantity = _to_int(quantity, "Số lượng", 1, 100, required=True)
     price = _to_int(price or 0, "Giá bìa", 0, 100_000_000)
+
     if isinstance(acquired_date, str):
         acquired_date = acquired_date.strip()
         if acquired_date:
@@ -142,6 +151,7 @@ def add_copies(title_id, quantity=1, location=None, price=0, acquired_date=None,
                 acquired_date = datetime.strptime(acquired_date, "%Y-%m-%d").date()
             except ValueError:
                 raise ServiceError("Ngày nhập kho không hợp lệ (định dạng YYYY-MM-DD).")
+
     return models.copy_insert_many(
         title_id, quantity, (location or "").strip() or None, price,
         acquired_date or date.today(), (note or "").strip() or None)
@@ -157,9 +167,12 @@ def get_copy(copy_id):
 def update_copy(copy_id, location=None, price=None, note=None):
     copy = get_copy(copy_id)
     new_price = _to_int(price, "Giá bìa", 0, 100_000_000)
-    models.copy_update(copy_id, (location or "").strip() or None,
-                       copy["price"] if new_price is None else new_price,
-                       (note or "").strip() or None)
+    models.copy_update(
+        copy_id,
+        (location or "").strip() or None,
+        copy["price"] if new_price is None else new_price,
+        (note or "").strip() or None
+    )
 
 
 def change_copy_status_manual(copy_id, new_status):
@@ -168,24 +181,30 @@ def change_copy_status_manual(copy_id, new_status):
     if new_status not in CopyStatus.MANUAL:
         raise ServiceError("Trạng thái này do phân hệ Mượn - Trả quản lý, không đặt thủ công được.")
     if copy["status"] in CopyStatus.LOCKED:
-        raise ServiceError(f"Bản sao {copy['barcode']} đang {copy['status_label'].lower()}, "
-                           "hãy xử lý ở phân hệ Mượn - Trả trước.")
+        raise ServiceError(
+            f"Bản sao {copy['barcode']} đang {copy['status_label'].lower()}, "
+            "hãy xử lý ở phân hệ Mượn - Trả trước."
+        )
     models.copy_set_status(copy_id, new_status)
 
 
 def delete_copy(copy_id):
     copy = get_copy(copy_id)
     if copy["status"] in CopyStatus.LOCKED:
-        raise ServiceError(f"Không thể xóa bản sao {copy['barcode']} khi đang {copy['status_label'].lower()}.")
+        raise ServiceError(
+            f"Không thể xóa bản sao {copy['barcode']} khi đang {copy['status_label'].lower()}."
+        )
     models.copy_delete(copy_id)
 
 
 # --------------------------------------------------------------------------
 # Danh mục: thể loại, tác giả, khoa
 # --------------------------------------------------------------------------
-_IN_USE_MSG = {"category": "đang có sách thuộc thể loại này",
-               "author": "tác giả này đang gắn với đầu sách",
-               "faculty": "đang có sách thuộc khoa này"}
+_IN_USE_MSG = {
+    "category": "đang có sách thuộc thể loại này",
+    "author": "tác giả này đang gắn với đầu sách",
+    "faculty": "đang có sách thuộc khoa này"
+}
 
 
 def list_catalog(kind):
@@ -193,28 +212,39 @@ def list_catalog(kind):
 
 
 def save_catalog_item(kind, name, item_id=None, code=None, description=None):
+    """
+    Thêm hoặc cập nhật danh mục.
+
+    Khoa chuyên ngành chỉ sử dụng tên khoa, không bắt buộc mã khoa.
+    Thể loại vẫn hỗ trợ mô tả.
+    """
+
     name = " ".join((name or "").split())
+
     if not name:
         raise ServiceError("Tên không được để trống.")
+
     if item_id and not models.catalog_get(kind, item_id):
         raise ServiceError("Không tìm thấy mục cần sửa.")
+
     if models.catalog_name_exists(kind, name, item_id or 0):
         raise ServiceError(f"'{name}' đã tồn tại.")
-    if kind == "faculty":
-        code = (code or "").strip().upper()
-        if not code:
-            raise ServiceError("Mã khoa không được để trống.")
-        if models.faculty_code_exists(code, item_id or 0):
-            raise ServiceError(f"Mã khoa {code} đã tồn tại.")
+
+    # Không còn kiểm tra mã khoa và không yêu cầu nhập mã khoa.
+    code = None
+
     description = (description or "").strip() or None
+
     return models.catalog_save(kind, item_id, name, code, description)
 
 
 def delete_catalog_item(kind, item_id):
     if not models.catalog_get(kind, item_id):
         raise ServiceError("Không tìm thấy mục cần xóa.")
+
     if models.catalog_in_use(kind, item_id):
         raise ServiceError(f"Không thể xóa: {_IN_USE_MSG[kind]}.")
+
     models.catalog_delete(kind, item_id)
 
 
