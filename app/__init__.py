@@ -2,6 +2,7 @@
 
 from flask import Flask, redirect, url_for
 
+from app.cli import register_cli
 from app.config import Config
 from app.modules.auth.controllers import auth_bp
 from app.modules.books.controllers import books_bp
@@ -20,6 +21,8 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     app.register_blueprint(circulation_bp, url_prefix="/circulation")
     app.register_blueprint(penalties_bp, url_prefix="/penalties")
     app.register_blueprint(reports_bp, url_prefix="/reports")
+
+    register_cli(app)
 
     @app.route("/")
     def index():
